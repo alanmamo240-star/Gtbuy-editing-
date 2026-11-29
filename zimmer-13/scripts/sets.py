@@ -144,13 +144,13 @@ def phone_cu(img, t, msgs, now_label="03:19", typing=False, banner=None):
     for k, y in enumerate((900, 1060, 1220)):
         poly(img, smooth([(830, y), (900, y + 10), (920, y + 80), (880, y + 130), (820, y + 120)], 5), (232, 192, 166))
 
-def phone_ui(img, t, msgs, banner=None):
+def phone_ui(img, t, msgs, banner=None, clock="03:19"):
     """drawn in screen space over the phone rect (needs V = identity at draw time)"""
     x0, y0, x1, y1 = 272, 322, 808, 1478
     S = cur().P(rect(x0, y0, x1, y1)); sx0, sy0 = S[:, 0].min(), S[:, 1].min(); sx1, sy1 = S[:, 0].max(), S[:, 1].max(); k = (sx1 - sx0) / (x1 - x0)
     cv2.rectangle(img, (int(sx0), int(sy0)), (int(sx1), int(sy1)), (22, 24, 34), -1)
     cv2.rectangle(img, (int(sx0), int(sy0)), (int(sx1), int(sy0 + 150 * k)), (34, 36, 48), -1)
-    text(img, "03:19", sx0 + 60 * k, sy0 + 30 * k, int(24 * k), (220, 220, 230), anchor="lm")
+    text(img, clock, sx0 + 60 * k, sy0 + 30 * k, int(24 * k), (220, 220, 230), anchor="lm")
     ell_s = lambda cx, cy, r, col: cv2.circle(img, (int(cx), int(cy)), int(r), col, -1, cv2.LINE_AA)
     ell_s(sx0 + 80 * k, sy0 + 100 * k, 30 * k, (90, 90, 104)); text(img, "?", sx0 + 80 * k, sy0 + 100 * k, int(34 * k), (230, 230, 240))
     text(img, "Unbekannte Nummer", sx0 + 125 * k, sy0 + 88 * k, int(28 * k), (240, 240, 245), anchor="lm")

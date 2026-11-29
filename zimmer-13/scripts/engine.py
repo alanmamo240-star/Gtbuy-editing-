@@ -87,9 +87,10 @@ def char(img, c, emis=None):
     s = c["s"] * P0["h"] if c.get("scale_h", True) else c["s"]; X, Y = c["x"], c["y"]; rot = math.radians(c.get("rot", 0.0))
     cr, sr = math.cos(rot), math.sin(rot); ol = _dk(OL, min(1, d + 0.4)); lw = max(1.4, s * 0.0055) / max(V.z, 1e-3)
     tilt = math.radians(c.get("tilt", 0.0)); neck = (0.0, -0.735); bob = c.get("bob", 0.0)
+    hs = c.get("headscale", 1.0)
     def L(u, v, head=False):
         if head:
-            du, dv = u - neck[0], v - neck[1]; ct, st = math.cos(tilt), math.sin(tilt); u, v = neck[0] + du * ct - dv * st, neck[1] + du * st + dv * ct
+            du, dv = (u - neck[0]) * hs, (v - neck[1]) * hs; ct, st = math.cos(tilt), math.sin(tilt); u, v = neck[0] + du * ct - dv * st, neck[1] + du * st + dv * ct
         v += bob; return (X + (u * cr - v * sr) * s, Y + (u * sr + v * cr) * s)
     def LP(pts, head=False): return [L(u, v, head) for u, v in pts]
     def E(cu, cv, ru, rv, fill, head=True, o=True, n=40, lm=1.0):
@@ -114,7 +115,8 @@ def char(img, c, emis=None):
     # ---- arms behind torso for back view
     shy = -0.705
     arm = {"down": ((0.128, -0.575), (0.132, -0.455)), "phone": ((0.125, -0.57), (0.035, -0.615)), "box": ((0.13, -0.585), (0.085, -0.56)),
-           "clutch": ((0.125, -0.6), (0.035, -0.67)), "phone2": ((0.125, -0.57), (0.035, -0.615))}
+           "clutch": ((0.125, -0.6), (0.035, -0.67)), "phone2": ((0.125, -0.57), (0.035, -0.615)),
+           "photo": ((0.125, -0.6), (0.078, -0.665)), "hand": ((0.125, -0.58), (0.05, -0.6))}
     def arms():
         for sx in (-1, 1):
             p = pose
@@ -207,6 +209,15 @@ def char(img, c, emis=None):
         curve = {"smile": 0.008, "neutral": 0.002, "sad": -0.005, "worried": -0.003, "cold": 0.0, "sleep": 0.002, "whisper": -0.002}.get(ex, 0)
         pline(img, LP([(cu - mw + t * 0.01, my), (cu + t * 0.01, my + curve), (cu + mw + t * 0.01, my)], True), shade(col["lips"], 0.7), lw * 1.3)
     # front hair
+    tr = c.get("tears", 0.0)
+    if tr > 0:
+        for sx in (-1, 1):
+            if (sx * t) < -0.3: continue
+            x0_ = cu + sx * 0.041 * (1 - 0.25 * abs(t)); ln = 0.075 * tr
+            poly(img, smooth(LP([(x0_ - 0.006, ey + 0.02), (x0_ + 0.006, ey + 0.02), (x0_ + sx * 0.004 + 0.005, ey + 0.02 + ln), (x0_ + sx * 0.004, ey + 0.028 + ln), (x0_ + sx * 0.004 - 0.005, ey + 0.02 + ln)], True)),
+                 (190, 226, 252), None, 0)
+            dp = (c.get("tearph", 0.0) + (0.5 if sx > 0 else 0)) % 1.0
+            if tr > 0.6: E(x0_ + sx * 0.006, ey + 0.03 + 0.06 * dp, 0.005, 0.007, (190, 226, 250), o=False)
     h = col["hair"]; g = t * 0.03
     if who == "mia":
         for sx in (-1, 1):
@@ -223,6 +234,10 @@ def char(img, c, emis=None):
         poly(img, LP([(0.008, -0.66), (0.062, -0.66), (0.062, -0.57), (0.008, -0.57)]), (28, 28, 34), ol, lw)
         poly(img, LP([(0.014, -0.654), (0.056, -0.654), (0.056, -0.578), (0.014, -0.578)]), (190, 214, 255) if c.get("screen", True) else (30, 30, 40), None, 0)
         E(0.035, -0.6, 0.02, 0.022, col["skin"], head=False)
+    if pose == "photo":
+        poly(img, LP([(-0.085, -0.75), (0.085, -0.75), (0.085, -0.56), (-0.085, -0.56)]), (236, 232, 222), ol, lw)
+        poly(img, LP([(-0.072, -0.738), (0.072, -0.738), (0.072, -0.6), (-0.072, -0.6)]), (120, 108, 96), None, 0)
+        for sx in (-1, 1): E(sx * 0.078, -0.65, 0.02, 0.022, col["skin"], head=False)
     if pose == "box":
         poly(img, LP([(-0.13, -0.64), (0.13, -0.64), (0.13, -0.46), (-0.13, -0.46)]), _dk((178, 140, 98), d), ol, lw)
         pline(img, LP([(-0.13, -0.6), (0.13, -0.6)]), _dk((140, 106, 70), d), lw * 0.8)

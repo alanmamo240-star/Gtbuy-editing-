@@ -94,12 +94,12 @@ for c in CUTS: put(whoosh(0.35), c - 0.15, 0.06)
 # ---- voices (duck music under)
 duck = np.ones(N)
 for k, st in START.items():
-    v = rd(f"build/vo_{k}.wav"); g = db(2.0)
+    v = rd(f"build/ep1/vo_{k}.wav"); g = db(2.0)
     put(v, st, g, pan=0.0, bus="v")
     i0, i1 = int((st - 0.1) * SR), int((st + len(v) / SR + 0.2) * SR); duck[max(0, i0):min(N, i1)] = 0.6
 from scipy.ndimage import uniform_filter1d
 duck = uniform_filter1d(duck, int(0.15 * SR))
 out = BUS["m"] * db(-3) * duck[:, None] + BUS["v"]
 pk = np.abs(out).max(); out = out / pk * 0.89
-with wave.open("build/audio_raw.wav", "wb") as w: w.setnchannels(2); w.setsampwidth(2); w.setframerate(SR); w.writeframes((out * 32767).astype(np.int16).tobytes())
+with wave.open("build/ep1/audio_raw.wav", "wb") as w: w.setnchannels(2); w.setsampwidth(2); w.setframerate(SR); w.writeframes((out * 32767).astype(np.int16).tobytes())
 print("peak", pk)

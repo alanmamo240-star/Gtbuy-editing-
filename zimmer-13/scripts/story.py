@@ -4,7 +4,7 @@ from engine import *
 from sets import *
 from lines import LINES
 
-META = json.load(open("build/lines.json"))
+META = json.load(open("build/ep1/lines.json"))
 START = dict(n1=0.5, m1=9.6, m2=12.0, m3=15.75, mia1=17.45, n2=19.3, n3=21.9, d1=28.1, n4=31.3, mia2=40.85, f1=43.3, f2=48.0, c1=57.9)
 END_BLACK, CARD, DUR = 63.0, 63.9, 67.2
 KNOCKS = (25.4, 26.1, 26.8)
