@@ -99,7 +99,10 @@ def caption(ts, canvas):
     for yy in range(260): bd.line([(0, yy), (W, yy)], fill=(0, 0, 0, int(110 * a * np.sin(np.pi * yy / 260))))
     canvas.alpha_composite(band, (0, 1490)); canvas.alpha_composite(lay, (int(W / 2 - lay.width / 2), int(1620 - lay.height / 2)))
 '''
-OPENING = """    for tg in (3.71, 8.43, 15.34):                                  # style C: short RGB-split glitch on topic changes
+OPENING = """    if 0.3 <= ts <= 3.42:                                            # big Litbuy logo up front
+        k = back((ts - 0.3) / 0.5, 1.8); a = win(ts, 0.3, 3.42, 0.15, 0.25)
+        comp = over(comp, place(LOGO_P, 540, 300, 0.7 + 0.6 * clamp(k, 0, 1.15), a, rx=(1 - clamp(k)) * 30))
+    for tg in (3.71, 8.43, 15.34):                                  # style C: short RGB-split glitch on topic changes
         if tg <= ts < tg + 0.2:
             q = 1 - (ts - tg) / 0.2; sh = int(26 * q)
             comp = np.dstack([np.roll(comp[..., 0], sh, 1), comp[..., 1], np.roll(comp[..., 2], -sh, 1)])
@@ -109,7 +112,7 @@ POST = """
 FUN = T.shadow(T.glow(T.gradient(T.text_mask("spart euch das Geld", "serifi", 110, 0.0), (255, 228, 110), (255, 176, 40), pad=10), (255, 170, 40), 22, 0.5), 18, 0, 12, 0.5)
 """
 SFX = """
-place(whoosh(0.5, 0.4, 500, 5000), 0.0, -22, 0.0, out=True); place(chime(), 0.35, -22); place(impact(1.1, 40), 0.4, -18)
+place(whoosh(0.5, 0.4, 500, 5000), 0.0, -22, 0.0, out=True); place(chime(), 0.35, -22); place(impact(1.1, 40), 0.4, -18); place(pop(640), 0.32, -18)
 for t_, f in ((3.71, 3600), (8.43, 3000), (15.34, 4200)): place(scratch(0.18), t_, -22); place(tick(f, 0.04), t_ + 0.05, -24)   # glitch
 place(tick(3100), 4.96, -21); place(pop(820), 5.0, -22); place(chime(), 6.36, -27)
 place(hiss(), 9.34, -19); place(pop(560), 10.74, -21); place(pop(660), 12.54, -21); place(coin(), 14.04, -21)
