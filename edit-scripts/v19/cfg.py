@@ -11,7 +11,7 @@ SHOTS = """
 SHOTS = [(0.0, 1.1, None), (2.14, 1.0, None), (2.8, 1.38, 345), (7.97, 1.0, None), (11.54, 1.28, None), (14.84, 1.0, None),
          (18.16, 1.25, None), (21.84, 1.05, None), (25.87, 1.3, None), (30.2, 1.0, None), (32.06, 1.25, None), (34.44, 1.0, None),
          (36.38, 1.22, None), (38.34, 1.0, None), (42.24, 1.28, None), (47.76, 1.05, None), (49.78, 1.3, None), (52.52, 1.0, None),
-         (54.56, 1.25, None), (56.62, 1.05, None), (58.35, 1.3, None)]
+         (53.4, 1.38, 345)]
 """
 YFORM = "Y = 690 - (z - 1) * 280"
 TITLES = r"""
@@ -36,7 +36,7 @@ T1_P, T1_S = title_sprite("Neuer Account", "Tipp 1", size=170)
 T2_P, T2_S = title_sprite("Vakuum Seals", "Tipp 2", size=180)
 T3_P, T3_S = title_sprite("Kartons raus", "Tipp 3", size=180)
 T4_P, T4_S = title_sprite("Link in Bio", "Vergesst nicht", size=200)
-HEADS = [(TITLE_P, TITLE_S, 0.1, 1.95), (T1_P, T1_S, 2.14, 2.82), (T2_P, T2_S, 14.94, 18.1), (T3_P, T3_S, 34.44, 36.36), (T4_P, T4_S, 52.52, 54.5)]
+HEADS = [(TITLE_P, TITLE_S, 0.1, 1.95), (T1_P, T1_S, 2.14, 2.82), (T2_P, T2_S, 14.94, 18.1), (T3_P, T3_S, 34.44, 36.36), (T4_P, T4_S, 52.52, 53.45)]
 """
 WORDRULES = """    if tok == "Lit" and i + 1 < len(raw) and raw[i + 1]["w"].startswith("Bay"):
         words.append(dict(w="Litbuy" + raw[i + 1]["w"][3:], s=w["s"], e=raw[i + 1]["e"])); i += 2; continue
@@ -133,16 +133,21 @@ def caption(ts, canvas):
 '''
 OPENING = """    for tf in (2.14, 14.94, 34.44, 52.52):                         # style B: quick white flash on every new tip
         if tf <= ts < tf + 0.16: q = 1 - (ts - tf) / 0.16; comp = comp + (1 - comp) * 0.55 * q
-    if 55.08 <= ts <= 57.6:
-        k = back((ts - 55.08) / 0.45, 1.8); a = win(ts, 55.08, 57.6, 0.12, 0.25)
-        comp = over(comp, place(TIX40, 540, 420, 0.5 + 0.7 * clamp(k, 0, 1.3), a, rz=-5 * clamp(k)))
     if 57.72 <= ts <= 59.75:
         k = back((ts - 57.72) / 0.45, 1.8); a = win(ts, 57.72, 59.75, 0.12, 0.2)
-        comp = over(comp, place(LOGO_P, 540, 380, 0.6 + 0.55 * clamp(k, 0, 1.2), a, rx=(1 - clamp(k)) * 30))
+        comp = over(comp, place(LOGO_P, 300, 470, 0.45 + 0.4 * clamp(k, 0, 1.2), a, rx=(1 - clamp(k)) * 30))
     return comp
 """
 # end card variation: different headline, the big 40 % ticket instead of the flame icon
 POST = """
+_phone_once = phone_layer
+PH_MAPS = [PH_MAP, ([53.4, 53.7, 54.0, 54.2, 54.5, 54.75, 55.0, 55.1, 56.0, 57.6, 57.75, 59.2, 59.6],
+                    [6.0, 6.5, 6.98, 7.22, 7.62, 7.9, 8.2, 8.76, 9.66, 11.3, 11.6, 12.2, 12.55])]
+def phone_layer(comp, ts):                      # phone walkthrough twice: tip 1 and again at the end
+    global PH_MAP
+    for m_ in PH_MAPS:
+        if m_[0][0] <= ts <= m_[0][-1]: PH_MAP = m_; return _phone_once(comp, ts)
+    return comp
 FUN = T.shadow(T.over(T.solid(T.text_mask("MELDET EUCH JETZT AN!", "anton", 96, 0.02), WHITE, pad=10), T.outline(T.text_mask("MELDET EUCH JETZT AN!", "anton", 96, 0.02), 5, (12, 12, 14), pad=10)), 18, 0, 12, 0.6)
 MASC = ticket("40%", 420)
 """
@@ -156,5 +161,6 @@ place(riser(0.7), 30.4, -28, 0.0); place(coin(), 32.96, -21)
 place(scratch(), 36.62, -21); place(scratch(), 36.8, -24)
 for k_, t_ in enumerate((39.14, 41.42, 43.08, 44.94)): place(tick(1900 + 250 * k_, 0.06), t_, -23)
 place(chime(), 50.5, -26); place(pop(720), 51.66, -20)
-place(pop(660), 55.08, -17); place(impact(0.9, 56), 57.72, -17); place(chime(), 57.8, -26)
+place(whoosh(0.4, 0.5, 600, 5200), 53.4, -24, 0.2); place(tick(2900), 54.0, -24); place(tick(3200), 54.75, -24); place(pop(660), 55.1, -17)
+place(impact(0.9, 56), 57.72, -17); place(chime(), 57.8, -26)
 """
