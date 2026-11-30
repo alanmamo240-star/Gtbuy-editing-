@@ -25,3 +25,7 @@ Screenshots + Logo-Dateien liegen in der Session unter scratchpad/kit/litbuy_ass
 - KEINE Hintergrundmusik, kein durchgehender Sound, nicht immer derselbe Sound –
   nur unterschiedliche Effekte bei neuen Themen/Ereignissen (auch kein Whoosh auf jedem Schnitt)
 - Titel + Untertitel in Litbuy-Farben (gelb/orange) – `BRAND = "litbuy"` in der cfg
+
+## Stil-Variation
+- Jedes Video bekommt einen eigenen Look (Schrift, Titel, Untertitel, Karten, Endbild) – nicht immer dasselbe Template.
+- v17/v18: 3D-Titel + dunkle Karten; v19: flache Anton-Titel mit gelbem Marker, helle Karten, Wort-Box-Untertitel, Weiß-Blitz bei neuem Tipp.

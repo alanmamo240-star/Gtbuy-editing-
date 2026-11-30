@@ -39,6 +39,8 @@ if getattr(C, "BRAND", "usfans") == "litbuy":
     R("(TIX30, 9.66, 935, 6)", "(TIX30, 99.0, 935, 6)")
 if getattr(C, "CARDS_FRONT", False):
     R("ry=-4 + 2 * np.sin(ts * 0.8)), bgk)", "ry=-4 + 2 * np.sin(ts * 0.8)))")
+if getattr(C, "POST", ""):
+    i_ = s.index("# ================================================================ frame"); s = s[:i_] + C.POST.strip() + "\n\n" + s[i_:]
 open(os.path.join(D, "render.py"), "w").write(s)
 if getattr(C, "BRAND", "usfans") == "litbuy":
     import subprocess as _sp; _sp.run(["python3", os.path.join(KIT, "litbuy_patch.py"), os.path.join(D, "render.py")], check=True)
