@@ -67,9 +67,16 @@ def clock_card(ts):
     return T.shadow(pil2np(im), 24, 0, 18, 0.45)
 CARDS = [(klarna_card, 3.5, 5.98, 390), (paypal_card, 6.1, 11.42, 400), (clock_card, 13.75, 22.08, 420)]
 '''
-OPENING = ""
+OPENING = """    if 0.6 <= ts <= 3.42:                                              # big Litbuy logo over the title
+        k = back((ts - 0.6) / 0.5, 1.8); a = win(ts, 0.6, 3.42, 0.15, 0.25)
+        comp = over(comp, place(LOGO_P, 540, 300, 0.7 + 0.6 * clamp(k, 0, 1.15), a, rx=(1 - clamp(k)) * 30))
+    if 3.42 <= ts <= 24.8:                                             # small Litbuy logo top-left for the rest
+        k = back((ts - 3.42) / 0.45, 1.6); a = win(ts, 3.42, 24.8, 0.2, 0.3)
+        comp = over(comp, place(LOGO_P, 175, 95, 0.55 * clamp(k, 0, 1.1) + 0.01, a))
+    return comp
+"""
 SFX = """
-place(whoosh(0.5, 0.4, 600, 6000), 0.0, -21, 0.0, out=True); place(impact(1.2, 46), 0.42, -14); place(chime(), 1.5, -27)
+place(whoosh(0.5, 0.4, 600, 6000), 0.0, -21, 0.0, out=True); place(impact(1.2, 46), 0.42, -14); place(riser(0.5), 0.75, -27, 0.5); place(impact(0.9, 60), 0.78, -17); place(chime(), 1.5, -27)
 place(whoosh(0.3, 0.5, 1100, 7000), 3.5, -27, 0.15); place(pop(620), 3.6, -18); place(tick(2600), 4.58, -23)
 place(whoosh(0.45, 0.55, 500, 5000), 6.1, -26, 0.24); place(pop(480), 6.3, -18); place(riser(0.6), 8.14, -28, 0.6)
 place(tick(2300), 9.78, -24); place(tick(2700), 10.92, -24)
