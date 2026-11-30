@@ -1,0 +1,18 @@
+# Aktueller Partner: LITBUY (ab 30.11.2026)
+
+Ab jetzt in neuen Videos **Litbuy** statt USFans (USFans/GTBuy nur noch in alten Videos).
+
+## Link-in-Bio-Ablauf (für den Handy-Walkthrough im Video)
+1. TikTok-Profil @fitsbyjoga -> Bio-Link `beacons.ai/fitsbyjoga` antippen
+2. Beacons-Seite -> Block "LitBuy – Best China Shopping Agent | Global Buying & International Shipping Service" antippen
+3. Litbuy-App/Seite öffnet sich (gelber Splash mit Flammen-Logo "LITBUY")
+4. Über Litbuy einen Account erstellen
+
+## Branding
+- Farben: Gelb #F8DC4C, Orange #EE8A3A, Schwarz
+- Logo: Flammen-Icon im gelb/orangen Quadrat + Wortmarke "LITBUY" (schwarz, sehr fett)
+- Endbild: Litbuy-Pill + Flammen-Icon + "LINK IN BIO" (kit/litbuy_patch.py)
+- Coupon/Rabatt bei Litbuy: noch unbekannt -> nichts behaupten, bis der genaue Text da ist
+
+Screenshots + Logo-Dateien liegen in der Session unter scratchpad/kit/litbuy_assets/
+(Profil, Beacons, Litbuy-Splash, App-Suche, litbuy_icon.png, litbuy_pill.png).
