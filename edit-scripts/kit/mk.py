@@ -27,9 +27,24 @@ RB("PH_MAP = (", "def phone_layer(", (getattr(C, "PH_MAP", None) or "PH_MAP = ([
 R("    if not (21.4 <= ts <= 27.55): return comp", "    if not (PH_MAP[0][0] <= ts <= PH_MAP[0][-1]): return comp")
 RB("def parcel(", "def cards(", C.CARDS.strip() + "\n")
 RB("def opening(comp, ts, bgk):", "def cta(comp, ts):", "def opening(comp, ts, bgk):\n" + (getattr(C, "OPENING", "") or "    return comp").rstrip() + "\n")
+# progress dots under the section chip: removed for good (user preference)
+R("        for j in range(len(SECTIONS)):                             # progress dots", "        for j in range(0):                                         # progress dots (disabled)")
+if getattr(C, "BRAND", "usfans") == "litbuy":
+    R("OR, ORD, NAVY, WHITE, INK = (240, 98, 40), (150, 48, 14),", "OR, ORD, NAVY, WHITE, INK = (255, 184, 40), (130, 62, 8),")
+    R('def title_sprite(big, small=None, big_font="unb", size=150, face=(255, 255, 255), face2=(232, 232, 238), side=ORD, small_col=OR):',
+      'def title_sprite(big, small=None, big_font="unb", size=150, face=(255, 236, 120), face2=(255, 168, 48), side=ORD, small_col=(255, 214, 70)):')
+    R("BTN_BOX = (S(60), S(1352), S(1119), S(1848)); GS_BOX = (S(291), S(2018), S(889), S(2146))",
+      "BTN_BOX = (S(110), S(1380), S(1070), S(1820)); GS_BOX = (-900, -900, -800, -800)")
+    R("COUPON_C = (S(700), S(1640))", "COUPON_C = (-900, -900)")
+    R("(TIX30, 9.66, 935, 6)", "(TIX30, 99.0, 935, 6)")
 if getattr(C, "CARDS_FRONT", False):
     R("ry=-4 + 2 * np.sin(ts * 0.8)), bgk)", "ry=-4 + 2 * np.sin(ts * 0.8)))")
 open(os.path.join(D, "render.py"), "w").write(s)
+if getattr(C, "BRAND", "usfans") == "litbuy":
+    import subprocess as _sp; _sp.run(["python3", os.path.join(KIT, "litbuy_patch.py"), os.path.join(D, "render.py")], check=True)
+    if hasattr(C, "END_CHIP"):
+        _t = open(os.path.join(D, "render.py")).read().replace('chip("LINK IN BIO  ↑", (240, 140, 50), WHITE, 34)', f'chip("{C.END_CHIP}", (240, 140, 50), WHITE, 32)')
+        open(os.path.join(D, "render.py"), "w").write(_t)
 
 t = open(os.path.join(KIT, "base_tl.py")).read().split("\n")
 out = []
@@ -44,7 +59,7 @@ open(os.path.join(D, "tl.py"), "w").write("\n".join(out))
 
 a = open(os.path.join(KIT, "base_audio.py")).read()
 i = a.index("for c in CUTS_OUT:"); j = a.index('save("sfx.wav", sfx)')
-a = a[:i] + "for c in CUTS_OUT: place(whoosh(0.4, 0.6, 500, 3500), c, -30, 0.24, out=True)\n" + C.SFX.strip() + \
+a = a[:i] + ("for c in CUTS_OUT: place(whoosh(0.4, 0.6, 500, 3500), c, -30, 0.24, out=True)\n" if getattr(C, "CUT_AIR", False) else "") + C.SFX.strip() + \
     "\nplace(impact(1.4, 40), DUR_MAIN, -15, out=True); place(chime(), DUR_MAIN + 0.2, -24, out=True)\n" + a[j:]
 open(os.path.join(D, "audio.py"), "w").write(a)
 
@@ -61,7 +76,7 @@ ffmpeg -v error -y -f concat -safe 0 -i chunks.txt -c copy video_only.mp4
 DUR=$(python3 -c "from tl import DUR;print(DUR)")
 ffmpeg -v error -y -i video_only.mp4 -i voice_cut.wav -i music.wav -i sfx.wav -filter_complex \\
 "[1:a]highpass=f=75,afftdn=nr=8:nf=-40:tn=1,equalizer=f=3500:t=q:w=1.2:g=2,acompressor=threshold=-20dB:ratio=2.8:attack=12:release=180:makeup=2,loudnorm=I=-14:TP=-1.5:LRA=8,aresample=48000,asplit=2[v][vsc];\\
-[2:a]volume=-19dB[mu];[mu][vsc]sidechaincompress=threshold=0.03:ratio=5:attack=40:release=450[mud];\\
+[2:a]volume={"-19dB" if getattr(C, "MUSIC", False) else "0"}[mu];[mu][vsc]sidechaincompress=threshold=0.03:ratio=5:attack=40:release=450[mud];\\
 [3:a]volume=0dB[sx];[v][mud][sx]amix=inputs=3:normalize=0:duration=first,alimiter=limit=0.9,afade=t=out:st=$(python3 -c "print($DUR-0.35)"):d=0.35[a]" \\
 -map 0:v -map "[a]" -c:v libx264 -preset slow -crf 20 -pix_fmt yuv420p -color_primaries bt709 -color_trc bt709 -colorspace bt709 \\
 -c:a aac -b:a 256k -movflags +faststart -shortest out.mp4

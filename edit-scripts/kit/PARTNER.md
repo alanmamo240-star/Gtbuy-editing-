@@ -16,3 +16,12 @@ Ab jetzt in neuen Videos **Litbuy** statt USFans (USFans/GTBuy nur noch in alten
 
 Screenshots + Logo-Dateien liegen in der Session unter scratchpad/kit/litbuy_assets/
 (Profil, Beacons, Litbuy-Splash, App-Suche, litbuy_icon.png, litbuy_pill.png).
+
+## Litbuy-Coupon
+- "Mit dem ersten Link in meiner Bio erhaltet ihr über Litbuy einmal 40 % auf Shipping" (nur 40 %, kein 30 %)
+
+## Stil-Vorgaben (ab 30.11.2026, gelten für alle neuen Videos)
+- KEINE Fortschritts-Punkte unter den Abschnitts-Chips oben
+- KEINE Hintergrundmusik, kein durchgehender Sound, nicht immer derselbe Sound –
+  nur unterschiedliche Effekte bei neuen Themen/Ereignissen (auch kein Whoosh auf jedem Schnitt)
+- Titel + Untertitel in Litbuy-Farben (gelb/orange) – `BRAND = "litbuy"` in der cfg
