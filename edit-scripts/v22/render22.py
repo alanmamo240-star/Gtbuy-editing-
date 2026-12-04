@@ -124,25 +124,9 @@ def render(o, fr, last):
     if freeze:
         k = eo((t - DUR_MAIN) / 0.4); comp = cv2.GaussianBlur(comp, (0, 0), 4 + 30 * k) * (1 - 0.5 * k)
     if s_ > 1.001: comp = cv2.warpAffine(comp, cv2.getRotationMatrix2D((540, 900), 0, s_), (W, H), borderMode=cv2.BORDER_REFLECT)
-    # --- scene A: logo up front, GEWINNSPIEL, RÜCKBLICK, LIVE
-    if 0.1 <= t <= 6.4:
-        if t <= 2.2: k = back((t - 0.1) / 0.45, 1.8); comp = over(comp, place(LOGO_P, 540, 150, 0.6 + 0.4 * clamp(k, 0, 1.15), win(t, 0.1, 2.2, 0.12, 0.25)))
-        k = back((t - 1.6) / 0.5, 1.6); a = win(t, 1.6, 6.35, 0.15, 0.25)
-        comp = over(comp, place(TITLE, 540, 175 if t > 2.2 else 175, 0.6 + 0.4 * clamp(k, 0, 1.1), a, rz=-3))
-        if t > 3.54: comp = over(comp, place(SUB, 540, 300, 1.0, win(t, 3.54, 6.35, 0.25, 0.25)))
-        comp = over(comp, place(RUECK, 230, 1810, 0.9, win(t, 0.4, 6.35, 0.3, 0.25), rz=-4))
-        if t > 5.66: comp = over(comp, place(LIVE, 860, 1810, 0.9 + 0.1 * np.sin(t * 8), win(t, 5.66, 6.35, 0.1, 0.2)))
-    # --- scene B (out == src here): wish card, bestellt, bis gleich
-    for i, (L, t0, y) in enumerate(zip(WISH, (9.86, 10.28, 11.06), (360, 450, 545))):
-        if t0 <= t <= 13.3:
-            k = back((t - t0) / 0.4, 1.8); comp = over(comp, place(L, 540, y, 0.7 + 0.3 * clamp(k, 0, 1.15), win(t, t0, 13.3, 0.12, 0.25), rz=-2 + i * 2))
-    if 12.86 <= t <= 15.3: k = back((t - 12.86) / 0.4, 2.0); comp = over(comp, place(BESTELLT, 540, 660, 0.6 + 0.4 * clamp(k, 0, 1.2), win(t, 12.86, 15.3, 0.1, 0.25)))
-    # --- scene C (offset -1.5): DER GEWINNER
-    if 17.6 <= t <= 19.8: k = back((t - 17.6) / 0.45, 1.8); comp = over(comp, place(WINNER, 540, 330, 0.6 + 0.4 * clamp(k, 0, 1.15), win(t, 17.6, 19.8, 0.12, 0.3), rz=-3))
-    # --- scene D: ÜBERGABE, Chanel tag, confetti on "Bitteschön"
-    if OUT0[3] <= t <= DUR_MAIN:
-        comp = over(comp, place(UEBERGABE, 540, 230, 1.0, win(t, OUT0[3], DUR_MAIN, 0.2, 0.2), rz=-3))
-        if t > OUT0[3] + 0.4: comp = over(comp, place(WISH[1], 540, 340, 0.85, win(t, OUT0[3] + 0.4, DUR_MAIN, 0.25, 0.2), rz=2))
+    # --- only the Litbuy logo up front; no other labels (user preference: natural, no stickers)
+    if 0.1 <= t <= 2.2:
+        k = back((t - 0.1) / 0.45, 1.8); comp = over(comp, place(LOGO_P, 540, 150, 0.6 + 0.4 * clamp(k, 0, 1.15), win(t, 0.1, 2.2, 0.12, 0.25)))
     C_ = confetti(t, 29.62 - 1.5)
     if C_ is not None: comp = over(comp, C_)
     if freeze:
