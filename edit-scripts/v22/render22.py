@@ -8,9 +8,9 @@ W, H, FPS = 1080, 1920, 30
 YEL, BLK, WHITE, OR, RED, GREEN = (255, 214, 50), (12, 12, 14), (255, 255, 255), (255, 184, 40), (235, 50, 45), (102, 214, 72)
 # scenes in source time: (start, end, ffmpeg grade)
 SC = [(0.0, 6.433, "hqdn3d=1.5:1.2:3:3,eq=contrast=1.04:saturation=1.05"),
-      (6.433, 16.40, "hqdn3d=3:2.5:5:5,eq=gamma=1.55:contrast=1.12:brightness=0.0:saturation=1.12,cas=0.35"),
-      (17.90, 26.60, "hqdn3d=7:6:9:9,eq=gamma=2.4:contrast=1.2:brightness=0.02:saturation=1.05,colorbalance=rm=0.03:bm=-0.03,cas=0.3"),
-      (26.60, 31.60, "hqdn3d=2.5:2:4:4,eq=gamma=1.08:contrast=1.06:saturation=1.08")]
+      (6.433, 16.40, "hqdn3d=1.5:1.2:3:3,eq=gamma=1.25:contrast=1.04:saturation=1.03"),
+      (17.90, 26.60, "hqdn3d=2.5:2:4:4,eq=gamma=1.9:contrast=1.06:brightness=0.01"),
+      (26.60, 31.60, "hqdn3d=1.5:1.2:3:3,eq=gamma=1.04:contrast=1.03")]
 OUT0 = []; acc = 0.0
 for a, b, _ in SC: OUT0.append(acc); acc += b - a
 DUR_MAIN = acc; FREEZE = 2.2; DUR = DUR_MAIN + FREEZE; N = int(round(DUR * FPS))
@@ -57,7 +57,7 @@ UEBERGABE = boxed("ÜBERGABE", 54, YEL, BLK, font="anton")
 GL = T.shadow(T.over(T.solid(T.text_mask("GLÜCKWUNSCH!", "anton", 150, 0.02), YEL, pad=10), T.outline(T.text_mask("GLÜCKWUNSCH!", "anton", 150, 0.02), 7, BLK, pad=10)), 18, 0, 12, 0.5)
 CHIP = boxed("1. LINK IN BIO  ·  40% AUF SHIPPING", 34, (240, 140, 50), WHITE, r=30)
 rng = np.random.default_rng(3)
-CONF = [(rng.uniform(-1, 1), rng.uniform(-1.4, -0.4), rng.choice([0, 1, 2, 3]), rng.uniform(0, 6.28), rng.uniform(10, 22)) for _ in range(90)]
+CONF = [(rng.uniform(-1, 1), rng.uniform(-1.4, -0.4), rng.choice([0, 1, 2, 3]), rng.uniform(0, 6.28), rng.uniform(10, 22)) for _ in range(40)]
 CCOL = [YEL, OR, (255, 255, 255), (102, 214, 72)]
 def confetti(t, t0, cx=540, cy=900):
     if not (t0 <= t <= t0 + 2.4): return None
@@ -123,7 +123,6 @@ def render(o, fr, last):
     s_ = 1.0 + 0.04 * (1 - eo((t - OUT0[1]) / 0.4)) if OUT0[1] <= t < OUT0[1] + 0.4 else 1.0
     if freeze:
         k = eo((t - DUR_MAIN) / 0.4); comp = cv2.GaussianBlur(comp, (0, 0), 4 + 30 * k) * (1 - 0.5 * k)
-    elif t >= OUT0[2]: comp = vlog_frame(comp, t)
     if s_ > 1.001: comp = cv2.warpAffine(comp, cv2.getRotationMatrix2D((540, 900), 0, s_), (W, H), borderMode=cv2.BORDER_REFLECT)
     # --- scene A: logo up front, GEWINNSPIEL, RÜCKBLICK, LIVE
     if 0.1 <= t <= 6.4:
@@ -138,7 +137,6 @@ def render(o, fr, last):
         if t0 <= t <= 13.3:
             k = back((t - t0) / 0.4, 1.8); comp = over(comp, place(L, 540, y, 0.7 + 0.3 * clamp(k, 0, 1.15), win(t, t0, 13.3, 0.12, 0.25), rz=-2 + i * 2))
     if 12.86 <= t <= 15.3: k = back((t - 12.86) / 0.4, 2.0); comp = over(comp, place(BESTELLT, 540, 660, 0.6 + 0.4 * clamp(k, 0, 1.2), win(t, 12.86, 15.3, 0.1, 0.25)))
-    if 15.9 <= t <= 16.4: comp = over(comp, place(BISGLEICH, 540, 450, 1.0, win(t, 15.9, 16.4, 0.12, 0.12)))
     # --- scene C (offset -1.5): DER GEWINNER
     if 17.6 <= t <= 19.8: k = back((t - 17.6) / 0.45, 1.8); comp = over(comp, place(WINNER, 540, 330, 0.6 + 0.4 * clamp(k, 0, 1.15), win(t, 17.6, 19.8, 0.12, 0.3), rz=-3))
     # --- scene D: ÜBERGABE, Chanel tag, confetti on "Bitteschön"

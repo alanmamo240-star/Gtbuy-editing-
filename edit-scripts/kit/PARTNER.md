@@ -30,3 +30,4 @@ Screenshots + Logo-Dateien liegen in der Session unter scratchpad/kit/litbuy_ass
 - Jedes Video bekommt einen eigenen Look (Schrift, Titel, Untertitel, Karten, Endbild) – nicht immer dasselbe Template.
 - v17/v18: 3D-Titel + dunkle Karten; v19: flache Anton-Titel mit gelbem Marker, helle Karten, Wort-Box-Untertitel, Weiß-Blitz bei neuem Tipp.
 - Vorne immer groß das Litbuy-Logo zeigen.
+- Natürlich aussehen lassen: Farbkorrektur/Aufhellen dezent, nicht übertreiben; nicht zu viele Effekte.
