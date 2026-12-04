@@ -7,10 +7,10 @@ import typo as T
 W, H, FPS = 1080, 1920, 30
 YEL, BLK, WHITE, OR, RED, GREEN = (255, 214, 50), (12, 12, 14), (255, 255, 255), (255, 184, 40), (235, 50, 45), (102, 214, 72)
 # scenes in source time: (start, end, ffmpeg grade)
-SC = [(0.0, 6.433, "hqdn3d=1.5:1.2:3:3,eq=contrast=1.04:saturation=1.05"),
-      (6.433, 16.40, "hqdn3d=1.5:1.2:3:3,eq=gamma=1.25:contrast=1.04:saturation=1.03"),
-      (17.90, 26.60, "hqdn3d=2.5:2:4:4,eq=gamma=1.9:contrast=1.06:brightness=0.01"),
-      (26.60, 31.60, "hqdn3d=1.5:1.2:3:3,eq=gamma=1.04:contrast=1.03")]
+SC = [(0.0, 6.433, "nlmeans=s=1.5:p=7:r=13,eq=contrast=1.04:saturation=1.05,cas=0.3"),
+      (6.433, 16.40, "nlmeans=s=2.5:p=7:r=15,eq=gamma=1.25:contrast=1.04:saturation=1.03,deband=range=16:blur=1,cas=0.45"),
+      (17.90, 26.60, "nlmeans=s=4.5:p=7:r=15,eq=gamma=1.9:contrast=1.06:brightness=0.01,deband=1thr=0.02:2thr=0.02:3thr=0.02:range=22:blur=1,cas=0.35"),
+      (26.60, 31.60, "nlmeans=s=2:p=7:r=13,eq=gamma=1.04:contrast=1.03,cas=0.4")]
 OUT0 = []; acc = 0.0
 for a, b, _ in SC: OUT0.append(acc); acc += b - a
 DUR_MAIN = acc; FREEZE = 2.2; DUR = DUR_MAIN + FREEZE; N = int(round(DUR * FPS))
@@ -32,7 +32,7 @@ def build_graded():
     parts = []
     for k, (a, b, g) in enumerate(SC):
         subprocess.run(["ffmpeg", "-v", "error", "-y", "-ss", f"{a:.3f}", "-i", "input_cfr.mov", "-t", f"{b - a:.3f}", "-vf", g + ",fps=30",
-                        "-c:v", "libx264", "-crf", "12", "-preset", "fast", "-c:a", "aac", "-b:a", "256k", "-ar", "48000", f"seg_{k}.mp4"], check=True)
+                        "-c:v", "libx264", "-crf", "8", "-preset", "medium", "-c:a", "aac", "-b:a", "256k", "-ar", "48000", f"seg_{k}.mp4"], check=True)
         parts.append(f"file 'seg_{k}.mp4'")
     open("segs.txt", "w").write("\n".join(parts))
     subprocess.run(["ffmpeg", "-v", "error", "-y", "-f", "concat", "-safe", "0", "-i", "segs.txt", "-c", "copy", "graded.mp4"], check=True)
@@ -164,7 +164,7 @@ if __name__ == "__main__":
     else:
         g = frames()
         enc = subprocess.Popen(["ffmpeg", "-v", "error", "-y", "-f", "rawvideo", "-pix_fmt", "rgb24", "-s", f"{W}x{H}", "-r", str(FPS), "-i", "-",
-                                "-c:v", "libx264", "-preset", "medium", "-crf", "16", "-pix_fmt", "yuv420p", "video_only.mp4"], stdin=subprocess.PIPE)
+                                "-c:v", "libx264", "-preset", "slow", "-crf", "12", "-pix_fmt", "yuv420p", "video_only.mp4"], stdin=subprocess.PIPE)
         for o in range(N):
             enc.stdin.write(render(o, next(g), None).tobytes())
             if o % 60 == 0: print("frame", o, "/", N, flush=True)
