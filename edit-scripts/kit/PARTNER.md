@@ -31,3 +31,8 @@ Screenshots + Logo-Dateien liegen in der Session unter scratchpad/kit/litbuy_ass
 - v17/v18: 3D-Titel + dunkle Karten; v19: flache Anton-Titel mit gelbem Marker, helle Karten, Wort-Box-Untertitel, Weiß-Blitz bei neuem Tipp.
 - Vorne immer groß das Litbuy-Logo zeigen.
 - Natürlich aussehen lassen: Farbkorrektur/Aufhellen dezent, nicht übertreiben; nicht zu viele Effekte.
+
+## Aufnahme & Export (für TikTok) – immer so
+- Kamera: 1080p, 60 fps aufnehmen
+- Export: 1080x1920, **30 fps**, H.264 (High), yuv420p, AAC 48 kHz, faststart
+- 60-fps-Clips werden beim Einlesen sauber auf 30 fps gebracht (fps=30), alle Renderings laufen mit 30 fps
