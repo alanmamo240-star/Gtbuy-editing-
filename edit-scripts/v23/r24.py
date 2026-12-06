@@ -38,9 +38,7 @@ def search_layer(t, t0=1.5, t1=3.55):
     if a < 1: im.putalpha(im.getchannel("A").point(lambda v: int(v * a)))
     return im
 # ---- found outfit picture (from the user's screenshot, UI cropped away)
-ph = Image.new("RGB", (600, 1080)); _y = np.linspace(0, 1, 1080)[:, None, None]; _x = np.linspace(0, 1, 600)[None, :, None]
-_c = np.array([214, 18, 32]) * (1.06 - 0.16 * _y) * (1.0 - 0.06 * np.abs(_x - 0.5)); _c = _c + np.random.default_rng(2).normal(0, 2.5, (1080, 600, 3))
-ph = Image.fromarray(np.clip(_c, 0, 255).astype(np.uint8))      # plain red picture ("my fav colour" = red)
+ph = Image.open("red.png").convert("RGB")                       # the red picture from the user's TikTok screenshot
 PW = 470; PH = int(ph.height * PW / ph.width); PIP = ph.resize((PW, PH), Image.LANCZOS)
 def pip_layer(t, t0=3.62, t1=7.05):
     if not (t0 <= t <= t1): return None
