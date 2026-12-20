@@ -14,7 +14,7 @@ def swell(d=0.9):
 def load(f):
     return np.frombuffer(subprocess.run(["ffmpeg","-v","error","-i",f,"-f","s16le","-ac","1","-ar","48000","-"],capture_output=True).stdout,np.int16).astype(np.float32)/32768
 if sys.argv[1]=="voice":
-    v1=load("vo1.wav"); v2=load("vo2.wav")
+    v1=load("vo1_F.wav"); v2=load("vo2_F.wav")
     def fade(v): k=int(.04*SR); v=v.copy(); v[:k]*=np.linspace(0,1,k); v[-k:]*=np.linspace(1,0,k); return v
     place(fade(v1),0.39,-1); place(fade(v2),st[6]+0.5,-1)
 place(boom(46),st[7]+0.05,-14)

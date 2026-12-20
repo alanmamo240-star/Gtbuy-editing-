@@ -76,13 +76,13 @@ def grade(f):
     l = g.mean(2, keepdims=True); g = l + (g - l) * 0.74
     sh = np.clip(1 - l / 140, 0, 1); g += sh * np.array([-4, 2, 7], np.float32)          # teal shadows
     hi = np.clip((l - 150) / 105, 0, 1); g += hi * np.array([3, 1, -2], np.float32)
-    b = cv2.GaussianBlur(g, (0, 0), 1.3); g = g + 0.45 * (g - b)
-    g = g * VIG + rng.normal(0, 2.2, (H // 2, W // 2, 1)).astype(np.float32).repeat(2, 0).repeat(2, 1)
+    b = cv2.GaussianBlur(g, (0, 0), 1.3); g = g + 0.15 * (g - b)
+    g = g * VIG + rng.normal(0, 1.1, (H // 2, W // 2, 1)).astype(np.float32).repeat(2, 0).repeat(2, 1)
     return np.clip(g, 0, 255).astype(np.uint8)
 
-def src_frames(a, b, flip):
+def src_frames(a, b, flip, k=0):
     n = int(round((b - a) * FPS))
-    p = subprocess.Popen(["ffmpeg", "-v", "error", "-ss", f"{a:.3f}", "-i", "src.mov", "-frames:v", str(n), "-vf", ("hflip," if flip else "") + f"scale={W}:{H}:flags=lanczos",
+    p = subprocess.Popen(["ffmpeg", "-v", "error", "-i", f"seg_{k:02d}.mkv", "-frames:v", str(n), "-vf", ("hflip," if flip else "") + "null",
                           "-f", "rawvideo", "-pix_fmt", "rgb24", "-"], stdout=subprocess.PIPE)
     last = None
     for _ in range(n):
@@ -92,10 +92,10 @@ def src_frames(a, b, flip):
     p.wait()
 
 enc = subprocess.Popen(["ffmpeg", "-v", "error", "-y", "-f", "rawvideo", "-pix_fmt", "rgb24", "-s", f"{W}x{H}", "-r", str(FPS), "-i", "-",
-                        "-c:v", "libx264", "-preset", "slow", "-crf", "16", "-profile:v", "high", "-pix_fmt", "yuv420p", "video.mp4"], stdin=subprocess.PIPE)
+                        "-c:v", "libx264", "-preset", "slow", "-crf", "15", "-profile:v", "high", "-pix_fmt", "yuv420p", "video_hq.mp4"], stdin=subprocess.PIPE)
 def gen():
     for k, (a, b) in enumerate(SEGS):
-        for f in src_frames(a, b, k in (3, 6, 12, 13, 14)): yield f
+        for f in src_frames(a, b, k in (3, 6, 12, 13, 14), k): yield f
     while True: yield None
 G = gen(); last = None
 for i in range(N):
