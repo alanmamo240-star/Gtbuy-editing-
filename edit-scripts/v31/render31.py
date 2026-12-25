@@ -137,7 +137,7 @@ def chip(num, name):
     d.text((86, 53), t1, font=f1, fill=(20, 20, 20))
     d.text((72, 92), name, font=f2, fill=(255, 255, 255))
     return im
-CHIPS = [(19.35, 25.0, chip(1, "NIKE TN")), (35.75, 41.2, chip(2, "PURPLE JEANS")), (42.4, 46.6, chip(3, "???"))]
+CHIPS = [(19.35, 25.0, chip(1, "NIKE TN")), (35.75, 41.2, chip(2, "PURPLE JEANS")), (42.4, 45.6, chip(3, "???"))]
 
 # captions
 words = json.load(open(D + "words.json"))
@@ -178,7 +178,7 @@ def cap_sprite(txt, hl):
     cap_cache[key] = im; return im
 
 # end card
-END0 = DUR - 3.9
+END0 = DUR - 5.0
 def end_card():
     w, h = 900, 520; im = Image.new("RGBA", (w + 80, h + 80), (0, 0, 0, 0))
     sh = Image.new("RGBA", im.size, (0, 0, 0, 0)); ImageDraw.Draw(sh).rounded_rectangle((40, 52, 40 + w, 52 + h), 44, fill=(0, 0, 0, 150))
@@ -193,9 +193,85 @@ def end_card():
     f = MONT(36, 800); t = "1. Link  ›  40 % auf Shipping"
     d.text((40 + (w - f.getlength(t)) / 2, 452), t, font=f, fill=(18, 18, 18))
     return im
-ENDC = end_card()
-ENDSUB = text_sprite("Mit dem ersten Link in meiner Bio erhaltet ihr über Litbuy", MONT(30, 700), (255, 255, 255), shadow=0.8)
-ENDSUB2 = text_sprite("einmal 40 % auf Shipping", MONT(30, 700), (255, 255, 255), shadow=0.8)
+UP = "/root/.claude/uploads/499d4040-da55-5886-af69-febbdd1532ae/"
+SW = 560; SC = SW / 1179; SH = int(2556 * SC); SX0 = (W - SW) // 2; SY0 = 350
+def load_shot(f):
+    return Image.open(UP + f).convert("RGBA").resize((SW, SH), Image.LANCZOS)
+SHOT1 = load_shot("f220dba8-image.png"); SHOT2 = load_shot("092e6eac-image.png")
+def splash():
+    im = Image.new("RGBA", (SW, SH), Y + (255,)); d = ImageDraw.Draw(im)
+    g = np.zeros((SH, SW, 4), np.uint8); tt = np.linspace(0, 1, SH)[:, None]
+    for k in range(3): g[..., k] = (Y[k] * (1 - tt * 0.5) + O[k] * tt * 0.5).astype(np.uint8)
+    g[..., 3] = 255; im = Image.fromarray(g)
+    ic = ICON.resize((230, 230), Image.LANCZOS); im.alpha_composite(ic, ((SW - 230) // 2, 400))
+    d = ImageDraw.Draw(im); f = ARCH(84); d.text(((SW - f.getlength("LITBUY")) / 2, 650), "LITBUY", font=f, fill=(15, 15, 15))
+    f2 = MONT(26, 700); t2 = "Best China Shopping Agent"; d.text(((SW - f2.getlength(t2)) / 2, 760), t2, font=f2, fill=(40, 30, 10))
+    return im
+SHOT3 = splash()
+smask = Image.new("L", (SW * 2, SH * 2), 0); ImageDraw.Draw(smask).rounded_rectangle((0, 0, SW * 2 - 1, SH * 2 - 1), 120, fill=255)
+SMASK = smask.resize((SW, SH), Image.LANCZOS)
+B = 18
+def bezel():
+    im = Image.new("RGBA", (SW + 2 * B + 120, SH + 2 * B + 120), (0, 0, 0, 0))
+    sh = Image.new("RGBA", im.size, (0, 0, 0, 0)); ImageDraw.Draw(sh).rounded_rectangle((60, 75, 60 + SW + 2 * B, 75 + SH + 2 * B), 80, fill=(0, 0, 0, 170))
+    im.alpha_composite(sh.filter(ImageFilter.GaussianBlur(28)))
+    d = ImageDraw.Draw(im); d.rounded_rectangle((60, 60, 60 + SW + 2 * B, 60 + SH + 2 * B), 80, fill=(22, 22, 24), outline=(70, 70, 76), width=3)
+    return im
+BEZ = bezel()
+ISL = Image.new("RGBA", (150, 42), (0, 0, 0, 0)); ImageDraw.Draw(ISL).rounded_rectangle((0, 0, 149, 41), 21, fill=(0, 0, 0, 255))
+def lbl(txt, sub):
+    f1 = MONT(40, 900); f2 = MONT(28, 700)
+    w = int(max(f1.getlength(txt), f2.getlength(sub)) + 80); im = Image.new("RGBA", (w + 40, 160), (0, 0, 0, 0))
+    d = ImageDraw.Draw(im); d.rounded_rectangle((20, 10, 20 + w, 140), 32, fill=(14, 14, 16, 235))
+    d.rounded_rectangle((20, 10, 20 + w, 140), 32, outline=Y, width=3)
+    d.text((20 + (w - f1.getlength(txt)) / 2, 26), txt, font=f1, fill=Y)
+    d.text((20 + (w - f2.getlength(sub)) / 2, 88), sub, font=f2, fill=(235, 235, 235))
+    return im
+LBLS = [(0.0, 1.3, lbl("1. LINK IN MEINER BIO", "auf meinem TikTok-Profil")),
+        (1.3, 2.55, lbl("LITBUY · 40 % AUF SHIPPING", "Mit dem ersten Link in meiner Bio")),
+        (2.55, 3.4, lbl("+ MEIN SPREADSHEET", "über 10.000 Finds zum Bestellen")),
+        (3.4, 9, lbl("ACCOUNT ERSTELLEN", "und einmal 40 % auf Shipping sichern"))]
+H_SM = text_sprite("SO BESTELLST DU", MONT(38, 800), (255, 255, 255), track=8, shadow=0.7)
+H_BIG = text_sprite("LINK IN BIO", ANTON(118), Y, grad=(Y, O), shadow=0.7)
+def scr2(y): return SY0 + y * SC   # screenshot px -> output y
+def scrx(x): return SX0 + x * SC
+TAPS = [(0.85, scrx(330), scr2(951)), (1.95, scrx(590), scr2(1194)), (2.75, scrx(590), scr2(1690)), ]
+HILITE = [(0.75, 1.35, (35, 912, 640, 992)), (1.8, 2.6, (60, 868, 1119, 1522)), (2.6, 3.4, (60, 1596, 1119, 1790))]
+def phone_layer(base, tl):
+    k = ease(tl / 0.45)
+    # screen content
+    def slide(a_img, b_img, u):
+        u = ease(u); scr = Image.new("RGBA", (SW, SH), (255, 255, 255, 255))
+        scr.alpha_composite(a_img, (int(-SW * u), 0)); scr.alpha_composite(b_img, (int(SW * (1 - u)), 0)); return scr
+    if tl < 1.3: scr = SHOT1.copy()
+    elif tl < 1.65: scr = slide(SHOT1, SHOT2, (tl - 1.3) / 0.35)
+    elif tl < 3.4: scr = SHOT2.copy()
+    elif tl < 3.75: scr = slide(SHOT2, SHOT3, (tl - 3.4) / 0.35)
+    else: scr = SHOT3.copy()
+    d = ImageDraw.Draw(scr)
+    for h0, h1, (x0, y0, x1, y1) in HILITE:
+        if h0 <= tl < h1:
+            a = min(clamp((tl - h0) / 0.15), clamp((h1 - tl) / 0.15))
+            ov = Image.new("RGBA", scr.size, (0, 0, 0, 0)); od = ImageDraw.Draw(ov)
+            od.rounded_rectangle((x0 * SC, y0 * SC, x1 * SC, y1 * SC), 18, outline=Y + (int(255 * a),), width=5, fill=Y + (int(45 * a),))
+            scr.alpha_composite(ov)
+    scr.putalpha(SMASK)
+    ph = BEZ.copy(); ph.alpha_composite(scr, (60 + B, 60 + B)); ph.alpha_composite(ISL, (60 + B + (SW - 150) // 2, 60 + B + 16))
+    # taps (in phone coords)
+    for t0, x, y in TAPS:
+        u = (tl - t0) / 0.5
+        if 0 <= u < 1:
+            dd = ImageDraw.Draw(ph); px = x - SX0 + 60 + B; py = y - SY0 + 60 + B
+            r = 26 + 40 * ease(u); al = int(200 * (1 - u))
+            dd.ellipse((px - r, py - r, px + r, py + r), outline=(255, 255, 255, al), width=6)
+            if u < 0.45: dd.ellipse((px - 22, py - 22, px + 22, py + 22), fill=(255, 255, 255, int(170 * (1 - u / 0.45))))
+    paste(base, ph, W / 2, SY0 - B - 60 + ph.height / 2 + 140 * (1 - k), k, 0.94 + 0.06 * k)
+    paste(base, H_SM, W / 2, 175, clamp((tl - 0.2) / 0.3))
+    paste(base, H_BIG, W / 2, 265, clamp((tl - 0.3) / 0.3))
+    for l0, l1, sp in LBLS:
+        if l0 <= tl < l1:
+            a = clamp((tl - l0) / 0.2) if l0 > 0 else clamp((tl - 0.4) / 0.3)
+            paste(base, sp, W / 2, 1790 + 20 * (1 - a), a)
 
 # ---------- main loop ----------
 dec = subprocess.Popen(["ffmpeg", "-v", "error", "-i", U, "-f", "rawvideo", "-pix_fmt", "rgb24", "-"], stdout=subprocess.PIPE)
@@ -213,8 +289,8 @@ for i in range(N):
     # end: darken lower part softly for the card
     if t > END0:
         k = ease((t - END0) / 0.5)
-        g = np.clip((np.arange(H) - 1000) / 500, 0, 1)[:, None, None] * 0.45 * k
-        f = (f * (1 - g)).astype(np.uint8)
+        bl2 = cv2.GaussianBlur(f, (0, 0), 22)
+        f = (f.astype(np.float32) * (1 - k) + bl2.astype(np.float32) * k * 0.55 + f.astype(np.float32) * 0 ).clip(0, 255).astype(np.uint8)
     # intro: soft top gradient behind logo
     if t < 3.0:
         k = 1 - ease((t - 2.4) / 0.6)
@@ -251,10 +327,7 @@ for i in range(N):
                 paste(base, cap_sprite(txt, -1), W / 2, 1390, clamp((t - s0) / 0.08), 0.9)
     # end card
     if t > END0:
-        k = ease((t - END0) / 0.45); sc = 0.92 + 0.08 * back((t - END0) / 0.45)
-        paste(base, ENDC, W / 2, 1420 + 60 * (1 - k), k, sc)
-        k2 = ease((t - END0 - 0.5) / 0.4)
-        paste(base, ENDSUB, W / 2, 1735, k2); paste(base, ENDSUB2, W / 2, 1778, k2)
+        phone_layer(base, t - END0)
     enc.stdin.write(np.asarray(base.convert("RGB")).tobytes())
     if i % 150 == 0: print("frame", i, flush=True)
 enc.stdin.close(); enc.wait(); print("done", i + 1)
